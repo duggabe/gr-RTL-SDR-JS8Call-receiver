@@ -134,3 +134,7 @@ works, and that retuning with the dial moves the receiver. No RTL-SDR or dongle 
 ## Hardware status
 
 Tested in simulation only so far. Not yet run with the RTL-SDR, the dongle and JS8Call.
+
+## License
+
+GNU General Public License v3.0; see `LICENSE`.
