@@ -1,0 +1,655 @@
+options:
+  parameters:
+    alias: ''
+    author: Barry Duggan
+    catch_exceptions: 'True'
+    comment: ''
+    copyright: ''
+    description: RTL-SDR HF USB receiver feeding JS8Call through an audio dongle
+    gen_linking: dynamic
+    generate_options: qt_gui
+    generator_class_name: PythonQtGuiGenerator
+    generator_module: gnuradio.grc.workflows.python_qt_gui
+    hier_block_src_path: '.:'
+    id: RTL_SDR_JS8Call_rcv
+    max_nouts: '0'
+    output_language: python
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    thread_safe_setters: ''
+    title: RTL-SDR JS8Call receiver
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 12]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: audio_dev
+  id: variable
+  parameters:
+    comment: "C-Media dongle; check with: \naplay -L | grep CARD="
+    value: '''plughw:CARD=Device,DEV=0'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 216.0]
+    rotation: 0
+    state: enabled
+- name: band_pass_filter_taps
+  id: variable_band_pass_filter_taps
+  parameters:
+    beta: '6.76'
+    comment: USB audio passband 200-3500 Hz
+    gain: '1.0'
+    high_cutoff_freq: '3500'
+    low_cutoff_freq: '200'
+    samp_rate: samp_rate
+    type: complex_band_pass
+    value: ''
+    width: '200'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1192, 12.0]
+    rotation: 0
+    state: enabled
+- name: dial
+  id: qtgui_msgdigitalnumbercontrol
+  parameters:
+    ThousandsSeparator: ','
+    affinity: ''
+    alias: ''
+    comment: Click the top of a digit to raise it, the bottom to lower it
+    gui_hint: 0,0,1,2
+    lbl: Dial frequency (Hz)
+    maxFreqHz: 24e6
+    maxoutbuf: '0'
+    minFreqHz: 500e3
+    minoutbuf: '0'
+    outputmsgname: freq
+    readOnly: 'False'
+    relBackgroundColor: black
+    relFontColor: white
+    value: 14.078e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 320.0]
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: 'Dial frequency (USB carrier), Hz. Set by the
+
+      Dial frequency control, Quick Set, or a double
+
+      click on the waterfall. Enter the same in JS8Call.'
+    value: 14.078e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 12]
+    rotation: 0
+    state: enabled
+- name: lo_offset
+  id: variable
+  parameters:
+    comment: 'The RTL-SDR is tuned this far above the dial,
+
+      keeping the passband away from the centre spur'
+    value: 10e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 136.0]
+    rotation: 0
+    state: enabled
+- name: ppm
+  id: variable_qtgui_range
+  parameters:
+    comment: 'RTL-SDR crystal error. Adjust until a known
+
+      signal sits at the right frequency'
+    gui_hint: 3,0,1,1
+    label: Freq correction (ppm)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '-50'
+    step: '1'
+    stop: '50'
+    value: '0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [584, 16.0]
+    rotation: 0
+    state: enabled
+- name: rf_decim
+  id: variable
+  parameters:
+    comment: 1.92 MS/s / 8 = 240 kS/s, then / 5 = 48 kS/s
+    value: '8'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 192.0]
+    rotation: 0
+    state: enabled
+- name: rtl_rate
+  id: variable
+  parameters:
+    comment: RTL-SDR sample rate
+    value: 1.92e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 104.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Audio and waterfall rate
+    value: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 12]
+    rotation: 0
+    state: enabled
+- name: sb_sel
+  id: variable_qtgui_chooser
+  parameters:
+    comment: USB for JS8Call
+    gui_hint: 1,1,1,1
+    label: Sideband
+    label0: USB
+    label1: LSB
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '0'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [824, 20.0]
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: 'Audio to the dongle. Set with the Audio level
+
+      meter (about -20 dBFS on band noise)'
+    gui_hint: 2,0,1,1
+    label: Volume (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-20'
+    step: '1'
+    stop: '60'
+    value: '20'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 24.0]
+    rotation: 0
+    state: enabled
+- name: audio_gain
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 10**(volume/20)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [584, 760.0]
+    rotation: 0
+    state: enabled
+- name: audio_out
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'To the dongle''s headphone jack;
+
+      TRS cable to its mic jack feeds JS8Call'
+    device_name: audio_dev
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [800, 752.0]
+    rotation: 0
+    state: enabled
+- name: freq_to_var
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: freq
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 312.0]
+    rotation: 0
+    state: enabled
+- name: level
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("black", "black")
+    color10: ("black", "black")
+    color2: ("black", "black")
+    color3: ("black", "black")
+    color4: ("black", "black")
+    color5: ("black", "black")
+    color6: ("black", "black")
+    color7: ("black", "black")
+    color8: ("black", "black")
+    color9: ("black", "black")
+    comment: ''
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: 2,1,1,1
+    label1: '"Audio level"'
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    max: '0'
+    min: '-60'
+    name: '""'
+    nconnections: '1'
+    type: float
+    unit1: '"dBFS"'
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.20'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1032, 864.0]
+    rotation: 0
+    state: enabled
+- name: passband
+  id: fft_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    samp_delay: '0'
+    taps: band_pass_filter_taps
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 744.0]
+    rotation: 0
+    state: enabled
+- name: quick_set
+  id: qtgui_edit_box_msg
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Hz, e.g. 7078000 or 7.078e6
+    gui_hint: 1,0,1,1
+    is_pair: 'True'
+    is_static: 'True'
+    key: freq
+    label: Quick Set Frequency
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    value: 14.078e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [56, 312.0]
+    rotation: 0
+    state: enabled
+- name: rms
+  id: blocks_rms_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: 1e-4
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [776, 888.0]
+    rotation: 0
+    state: enabled
+- name: rtlsdr
+  id: soapy_rtlsdr_source
+  parameters:
+    affinity: ''
+    agc: 'False'
+    alias: ''
+    bias: 'False'
+    bufflen: '16384'
+    center_freq: freq + lo_offset
+    comment: 'RTL-SDR Blog V3, HF direct sampling (Q branch).
+
+      Gain has no effect in direct sampling.'
+    dev_args: rtl=0,direct_samp=2
+    freq_correction: ppm
+    gain: '20'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: rtl_rate
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [56, 520.0]
+    rotation: 0
+    state: enabled
+- name: sideband
+  id: blocks_selector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    enabled: 'True'
+    input_index: sb_sel
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    num_outputs: '1'
+    output_index: '0'
+    showports: 'True'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 536.0]
+    rotation: 0
+    state: enabled
+- name: swap_iq
+  id: blocks_swapiq
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    datatype: complex
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [784, 616.0]
+    rotation: 0
+    state: enabled
+- name: to_48k
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 48 kS/s
+    decim: '5'
+    fbw: '0'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 528.0]
+    rotation: 0
+    state: enabled
+- name: to_db
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '20'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [912, 888.0]
+    rotation: 0
+    state: enabled
+- name: to_real
+  id: blocks_complex_to_real
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [432, 768.0]
+    rotation: 0
+    state: enabled
+- name: tune
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: -lo_offset
+    comment: Dial frequency to 0 Hz; 240 kS/s
+    decim: rf_decim
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: rtl_rate
+    taps: firdes.low_pass(1.0, rtl_rate, 30e3, 60e3)
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 528.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: rcv
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1144, 568.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: rcv
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [72, 760.0]
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: 'Its frequency axis follows the Dial frequency
+
+      control by message (keep fc equal to freq''s value)'
+    fc: 14.078e6
+    fftsize: '2048'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 4,0,1,2
+    int_max: '-40'
+    int_min: '-120'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Waterfall (double-click to tune)"'
+    nconnections: '1'
+    showports: 'True'
+    type: complex
+    update_time: '0.10'
+    wintype: window.WIN_BLACKMAN_hARRIS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 392.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [audio_gain, '0', audio_out, '0']
+- [audio_gain, '0', rms, '0']
+- [dial, valueout, freq_to_var, inpair]
+- [dial, valueout, waterfall, freq]
+- [passband, '0', to_real, '0']
+- [quick_set, msg, dial, valuein]
+- [rms, '0', to_db, '0']
+- [rtlsdr, '0', tune, '0']
+- [sideband, '0', virtual_sink_0, '0']
+- [swap_iq, '0', sideband, '1']
+- [to_48k, '0', sideband, '0']
+- [to_48k, '0', swap_iq, '0']
+- [to_48k, '0', waterfall, '0']
+- [to_db, '0', level, '0']
+- [to_real, '0', audio_gain, '0']
+- [tune, '0', to_48k, '0']
+- [virtual_source_0, '0', passband, '0']
+- [waterfall, freq, dial, valuein]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
