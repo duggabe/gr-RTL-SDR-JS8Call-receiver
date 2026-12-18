@@ -98,7 +98,10 @@ JS8Call needs no changes; it listens to the dongle like a radio's audio.
      output belongs to the flowgraph.
    * Turn off heartbeats and automatic replies, and don't press TX: there is no
      transmitter.
-5. Set JS8Call's frequency (the dial display at the top) to the receiver's Dial frequency.
+5. In the **Control** tab (lower right of the main window), uncheck **Enable Filter**.
+   When it's checked, JS8Call decodes only a narrow window around the selected offset, not
+   the whole 200–3500 Hz the receiver passes.
+6. Set JS8Call's frequency (the dial display at the top) to the receiver's Dial frequency.
    Whenever you change one, change the other.
 
 Don't make the dongle PipeWire's default output, or system sounds may take it from the
