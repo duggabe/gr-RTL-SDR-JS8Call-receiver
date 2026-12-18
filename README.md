@@ -16,6 +16,20 @@ tuning controls of `RTL_SDR_p3` and `SSB_rcv_6` from
 * An RTL-SDR Blog V3. The flowgraph opens it in HF direct-sampling mode
   (`rtl=0,direct_samp=2`, the Q branch), which covers about 500 kHz to 24 MHz.
 * GNU Radio 3.10 with the Soapy blocks (`gr-soapy`) and the SoapyRTLSDR driver.
+* On Ubuntu, the kernel's DVB-T drivers must be blacklisted. Otherwise they claim the
+  RTL-SDR, and changing the frequency while the flowgraph runs gives
+  `rtlsdr_demod_write_reg failed` errors. (Debian's `rtl-sdr` package installs this
+  blacklist; Ubuntu's `librtlsdr2` doesn't.)
+  ```
+  sudo tee /etc/modprobe.d/blacklist-rtlsdr.conf <<'EOF'
+  blacklist dvb_usb_rtl28xxu
+  blacklist rtl2832
+  blacklist rtl2832_sdr
+  EOF
+  sudo modprobe -r dvb_usb_rtl28xxu rtl2832_sdr rtl2832
+  ```
+  Then unplug the RTL-SDR and plug it in again. `lsmod | grep -E 'dvb|rtl2832'` should
+  print nothing.
 * A USB audio dongle (C-Media) with headphone and microphone jacks, and a 3.5 mm TRS
   cable.
 * JS8Call, and the computer's clock synchronised by NTP (`timedatectl` should show
@@ -133,7 +147,15 @@ works, and that retuning with the dial moves the receiver. No RTL-SDR or dongle 
 
 ## Hardware status
 
-Tested in simulation only so far. Not yet run with the RTL-SDR, the dongle and JS8Call.
+Tested on Ubuntu 24.04 with GNU Radio 3.10.12, an RTL-SDR Blog V3, a C-Media dongle
+(Unitek Y-247A) and JS8Call v3.0.3:
+
+* JS8 signals received and decoded by JS8Call on 20 m.
+* Retuning at run time works once the DVB drivers are blacklisted (see Requirements).
+* Calibration against WWV's carrier at 10 and 15 MHz: no correction needed (0 ppm).
+* Levels: band noise read about −35 dBFS on the Audio level meter at the default Volume
+  (20 dB). Final settings: Volume 43 dB (Audio level about −20 dBFS), dongle capture 0 dB,
+  Speaker −16 dB, giving about 30 dB on JS8Call's input meter.
 
 ## License
 
