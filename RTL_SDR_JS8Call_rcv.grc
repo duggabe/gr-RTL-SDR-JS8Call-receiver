@@ -219,7 +219,7 @@ blocks:
     start: '-20'
     step: '1'
     stop: '60'
-    value: '20'
+    value: '40'
     widget: counter_slider
   states:
     bus_sink: false

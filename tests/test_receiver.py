@@ -124,7 +124,7 @@ class TestReceiver(unittest.TestCase):
         f, spec, tb = self.run_receiver(DIAL + 1500)
         hz, db = self.peak(f, spec)
         self.assertAlmostEqual(hz, 1500, delta=5)
-        # amplitude 0.01 with Volume 20 dB -> 0.1 (-20 dBFS)
+        # amplitude 0.01 with Volume 40 dB -> 1.0 (0 dBFS)
         self.assertAlmostEqual(db, 20 * np.log10(TONE_AMP * 10 ** (tb.volume / 20)), delta=1.5)
 
     def test_lsb_side_is_rejected_on_usb(self):

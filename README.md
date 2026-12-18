@@ -153,8 +153,8 @@ Tested on Ubuntu 24.04 with GNU Radio 3.10.12, an RTL-SDR Blog V3, a C-Media don
 * JS8 signals received and decoded by JS8Call on 20 m.
 * Retuning at run time works once the DVB drivers are blacklisted (see Requirements).
 * Calibration against WWV's carrier at 10 and 15 MHz: no correction needed (0 ppm).
-* Levels: band noise read about −35 dBFS on the Audio level meter at the default Volume
-  (20 dB). Final settings: Volume 40 dB (Audio level about −23 dBFS), dongle capture 0 dB,
+* Levels: band noise read about −35 dBFS on the Audio level meter at Volume
+  20 dB. Final settings: Volume 40 dB (Audio level about −23 dBFS), dongle capture 0 dB,
   Speaker −31 dB, giving 30 dB on JS8Call's input meter.
 
 ## License
